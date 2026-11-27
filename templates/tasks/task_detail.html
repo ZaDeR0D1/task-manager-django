@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="task-detail">
+    <h2>{{ task.title }}</h2>
+    <div class="task-meta">
+        <span class="status status-{{ task.status }}">{{ task.get_status_display }}</span>
+        <span>Создано: {{ task.created_at|date:"d.m.Y H:i" }}</span>
+        <span>Изменено: {{ task.updated_at|date:"d.m.Y H:i" }}</span>
+    </div>
+    <div class="task-description">
+        <p>{{ task.description|linebreaksbr }}</p>
+    </div>
+    <div class="task-actions">
+        <a href="{% url 'tasks:update' task.pk %}" class="btn btn-primary">Редактировать</a>
+        <a href="{% url 'tasks:delete' task.pk %}" class="btn btn-danger">Удалить</a>
+        <a href="{% url 'tasks:list' %}" class="btn btn-secondary">К списку</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Список задач{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Мои задачи</h2>
+    <a href="{% url 'tasks:create' %}" class="btn btn-primary">+ Создать задачу</a>
+</div>
+
+<div class="filters">
+    <a href="?status=" class="filter-link {% if not current_status %}active{% endif %}">Все</a>
+    <a href="?status=todo" class="filter-link {% if current_status == 'todo' %}active{% endif %}">Новые</a>
+    <a href="?status=in_progress" class="filter-link {% if current_status == 'in_progress' %}active{% endif %}">В работе</a>
+    <a href="?status=done" class="filter-link {% if current_status == 'done' %}active{% endif %}">Выполнены</a>
+</div>
+
+{% if tasks %}
+    <ul class="task-list">
+        {% for task in tasks %}
+            <li class="task-item">
+                <div class="task-info">
+                    <h3><a href="{% url 'tasks:detail' task.pk %}">{{ task.title }}</a></h3>
+                    <span class="status status-{{ task.status }}">{{ task.get_status_display }}</span>
+                    <span class="date">{{ task.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="task-actions">
+                    <a href="{% url 'tasks:update' task.pk %}" class="btn btn-small">Изменить</a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Пагинация -->
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if current_status %}&status={{ current_status }}{% endif %}">&laquo; В начало</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}">Назад</a>
+        {% endif %}
+
+        <span class="current-page">
+            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}">Вперед</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if current_status %}&status={{ current_status }}{% endif %}">В конец &raquo;</a>
+        {% endif %}
+    </div>
+{% else %}
+    <p class="empty-state">У вас пока нет задач. <a href="{% url 'tasks:create' %}">Создайте первую!</a></p>
+{% endif %}
+{% endblock %}
